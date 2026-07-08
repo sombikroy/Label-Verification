@@ -1,0 +1,96 @@
+<mvc:View
+  controllerName="sb.custom.plugins.labelverification.controller.MainView"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  xmlns:layout="sap.ui.layout.form">
+
+  <!-- Header Bar -->
+  <VBox class="sapUiSmallMargin">
+    <Bar>
+      <contentLeft>
+        <Button id="backButton" type="Back" icon="sap-icon://nav-back" text="Back" press="onBack"/>
+      </contentLeft>
+      <contentMiddle>
+        <Title id="headerTitle" level="H3" text="labelverification"/>
+      </contentMiddle>
+      <contentRight>
+        <Button id="closeButton" type="Transparent" icon="sap-icon://decline" text="Close" press="onClose"/>
+      </contentRight>
+    </Bar>
+
+    <!-- Scan & verify SFC label -->
+    <layout:SimpleForm
+      id="scanForm"
+      editable="true"
+      layout="ResponsiveGridLayout"
+      class="sapUiSmallMarginBottom"
+      width="100%"
+      title="Scan Label">
+      <Toolbar design="Transparent" class="sapUiSmallMarginTop">
+        <!-- The & must be escaped in XML -->
+        <Title text="Scan Label &amp; Verify"/>
+        <ToolbarSpacer/>
+        <Text text="Current SFC: {view>/sfc}"/>
+      </Toolbar>
+
+      <!-- Scanner-friendly field with inline status icon -->
+      <HBox alignItems="Center" justifyContent="Start">
+        <SearchField
+          id="scanField"
+          placeholder="Scan the SFC label and press Enter"
+          search="onScanSearch"
+          width="100%"/>
+        <!-- Live icon: green check on match, red error on mismatch -->
+        <core:Icon
+          src="{= ${view>/scan/state} === 'Success' ? 'sap-icon://accept' : (${view>/scan/state} === 'Error' ? 'sap-icon://message-error' : 'sap-icon://hint') }"
+          visible="{= ${view>/scan/state} !== 'None' }"
+          color="{= ${view>/scan/state} === 'Success' ? 'green' : (${view>/scan/state} === 'Error' ? 'red' : '' ) }"
+          tooltip="{view>/scan/message}"/>
+      </HBox>
+
+      <!-- Result pill -->
+      <ObjectStatus
+        id="scanStatus"
+        text="{view>/scan/message}"
+        state="{view>/scan/state}"/>
+
+      <!-- Optional: clear last scan -->
+      <Button
+        text="Clear Scan"
+        type="Transparent"
+        icon="sap-icon://reset"
+        press="onScanClear"/>
+    </layout:SimpleForm>
+
+    <!-- Verification Log -->
+    <Toolbar design="Transparent" visible="{= !${view>/logEmpty} }">
+      <Title text="Verification Log"/>
+      <ToolbarSpacer/>
+    </Toolbar>
+
+    <Table id="logTable" width="100%" inset="false" sticky="ColumnHeaders" items="{view>/log}">
+      <columns>
+        <Column width="11rem"><Text text="Time"/></Column>
+        <Column width="14rem"><Text text="SFC"/></Column>
+        <Column width="14rem"><Text text="Serial Number"/></Column>
+        <Column width="12rem"><Text text="Result"/></Column>
+      </columns>
+      <items>
+        <ColumnListItem>
+          <cells>
+            <Text text="{view>time}"/>
+            <Text text="{view>sfc}"/>
+            <Text text="{view>serialNumber}"/>
+            <!-- Option B + Clickable: Append a paperclip, make active when an image exists -->
+            <ObjectStatus
+              active="{= ${view>hasImage} }"
+              press=".onOpenAttachment"
+              text="{= ${view>passFail} + ( ${view>hasImage} ? '  📎' : '' ) }"
+              state="{= ${view>passFail} === 'PASS' ? 'Success' : 'Error' }"/>
+          </cells>
+        </ColumnListItem>
+      </items>
+    </Table>
+  </VBox>
+</mvc:View>

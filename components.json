@@ -1,0 +1,15 @@
+{
+	"components": [
+		{
+			"id": "labelverification",
+			"type": "VIEW_PLUGIN",
+			"allowMultipleInstances": false,
+			"name": "sb.custom.plugins.labelverification",
+			"propertyEditor": "sb.custom.plugins.labelverification.builder.PropertyEditor",
+			"i18n": "sb.custom.plugins.labelverification.i18n.i18n",
+            "productionProcessEnabled": false,
+           "productionProcessTitle": "labelverification",
+			"supportedPodTypes": ["OPERATION","WORK_CENTER","ORDER","OTHER","MONITOR"]
+		}   
+	]
+}
